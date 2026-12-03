@@ -23,7 +23,15 @@ curl -X POST localhost:3001/api/ingest/properties -H 'content-type: application/
   -d '{"records":[{"property_id":"test-1","status":"FOR_SALE","list_price":425000,"street":"1 Test Way","city":"Surprise","state":"AZ"}]}'
 ```
 
-`poetry run npm run scrape` loads real data from Realtor.com. Run the Python scripts through `poetry run`, because the system `python3` does not have the dependencies. `npm run seed:from-supabase` and `POST /api/tag-new-listings` need credentials that are not set up in orbs.
+`poetry run npm run scrape` loads real data from Realtor.com. Run the Python scripts through `poetry run`, because the system `python3` does not have the dependencies.
+
+`POST /api/tag-new-listings` asks OpenRouter to tag untagged listings. It uses `OPENROUTER_API_KEY`, which orbs already have. If the key was added after the `api` service started, run `amp orb service restart api`. The `tags` collection starts empty, so insert at least one active tag first:
+
+```sh
+mongosh homeharvest --eval 'db.tags.insertOne({value:"pool",label:"Pool",category:"amenities",description:"The listing explicitly mentions a swimming pool.",isActive:true})'
+```
+
+`npm run seed:from-supabase` is a one-time migration from the former Supabase database. It needs `SUPABASE_URL` and `SUPABASE_ANON_KEY`, which orbs do not have.
 
 ## Checks
 
